@@ -6,7 +6,7 @@
  * Home Assistant.
  */
 
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.3.0";
 
 const DEFAULTS = {
   vehicle_entity: "binary_sensor.garage_garage_door_vehicle_detected",
@@ -117,160 +117,233 @@ PARK_LASER.floorX = PARK_LASER.x1 + (PARK_LASER.x2 - PARK_LASER.x1) * (FLOOR_Y -
 const MOVE_SECONDS = 4;
 
 function wheel(cx, cy) {
+  // Tread blocks round the edge give the tire a knobby silhouette.
+  const knobs = [];
+  for (let i = 0; i < 40; i++) {
+    knobs.push(`<rect x="-4.5" y="-73.5" width="9" height="7" rx="1.5" transform="rotate(${i * 9})"/>`);
+  }
+  // Sahara split five-spoke wheel, gloss black.
   const spokes = [];
   for (let i = 0; i < 5; i++) {
     const a = i * 72;
-    for (const off of [-7, 7]) {
-      spokes.push(
-        `<path d="M -3 -13 L 3 -13 L 4.5 -41 L -4.5 -41 Z" transform="rotate(${a + off})" fill="url(#spokeGrad)"/>`
-      );
+    for (const off of [-7.5, 7.5]) {
+      spokes.push(`<g transform="rotate(${a + off})">
+        <path d="M -3.2 -13 L 3.2 -13 L 5 -41 L -5 -41 Z" fill="url(#spokeGrad)"/>
+        <path d="M -3.2 -13 L -5 -41" stroke="#4a4a4a" stroke-width=".9" stroke-opacity=".7"/>
+      </g>`);
     }
   }
   const lugs = [];
   for (let i = 0; i < 5; i++) {
     const a = ((i * 72 + 36) * Math.PI) / 180;
-    lugs.push(`<circle cx="${(Math.sin(a) * 8).toFixed(2)}" cy="${(-Math.cos(a) * 8).toFixed(2)}" r="1.8" fill="#3a3a3a"/>`);
+    lugs.push(`<circle cx="${(Math.sin(a) * 8.5).toFixed(2)}" cy="${(-Math.cos(a) * 8.5).toFixed(2)}" r="1.9" fill="#4a4a4a"/>`);
   }
   return `
     <g transform="translate(${cx} ${cy})">
-      <circle r="72" fill="#111"/>
-      <circle r="69" fill="none" stroke="#1d1d1d" stroke-width="6" stroke-dasharray="7 5"/>
-      <circle r="61" fill="url(#sidewallGrad)"/>
-      <circle r="57" fill="none" stroke="#262626" stroke-width="1"/>
-      <circle r="47" fill="#0a0a0a"/>
-      <circle r="46" fill="none" stroke="#3b3b3b" stroke-width="2.5"/>
-      <circle r="42" fill="#060606"/>
-      <circle r="30" fill="#141414"/>
+      <g fill="#121212">${knobs.join("")}</g>
+      <circle r="68" fill="#101010"/>
+      <circle r="66" fill="url(#sidewallGrad)"/>
+      <circle r="63.5" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+      <path d="M -50 -38 A 63 63 0 0 1 26 -58" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="5" stroke-linecap="round"/>
+      <circle r="48" fill="#0b0b0b"/>
+      <circle r="47" fill="none" stroke="url(#rimLipGrad)" stroke-width="3.5"/>
+      <circle r="43" fill="url(#barrelGrad)"/>
+      <circle r="33" fill="none" stroke="#232323" stroke-width="10"/>
+      <circle r="33" fill="none" stroke="#2c2c2c" stroke-width="2"/>
+      <path d="M 14 -30 A 33 33 0 0 1 30 -12" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
       ${spokes.join("")}
-      <circle r="42" fill="url(#rimGloss)"/>
-      <circle r="13" fill="#181818" stroke="#2f2f2f" stroke-width="1.5"/>
+      <circle r="43" fill="url(#rimGloss)"/>
+      <circle r="13.5" fill="url(#hubGrad)" stroke="#333" stroke-width="1.2"/>
       ${lugs.join("")}
-      <circle r="4.5" fill="#262626"/>
+      <circle r="5.2" fill="#1c1c1c" stroke="#3a3a3a" stroke-width=".8"/>
+      <g stroke="#555" stroke-width=".8">
+        <line x1="-2.6" y1="-2" x2="-2.6" y2="2"/><line x1="-.9" y1="-2" x2="-.9" y2="2"/>
+        <line x1=".9" y1="-2" x2=".9" y2="2"/><line x1="2.6" y1="-2" x2="2.6" y2="2"/>
+      </g>
     </g>`;
 }
 
 // Hand-drawn JL Wrangler Unlimited (4-door), driver side, nose left.
+// Paint uses a horizon reflection (sky-tinted top, dark horizon line, darker
+// lower body) and contact shadows so it reads as a real vehicle.
 function jeepSvg() {
-  const body = "var(--jeep-body)";
   const flare = "var(--jeep-flare)";
   return `
   <g class="jeep-move"><g class="jeep" transform="${JEEP_TX}">
     <ellipse cx="460" cy="402" rx="480" ry="16" fill="url(#shadowGrad)"/>
+    <ellipse cx="170" cy="400" rx="92" ry="9" fill="url(#contactGrad)"/>
+    <ellipse cx="712" cy="400" rx="92" ry="9" fill="url(#contactGrad)"/>
 
-    <!-- frame / undercarriage -->
-    <rect x="40" y="300" width="830" height="34" rx="6" fill="#0d0d0d"/>
-    <rect x="120" y="320" width="100" height="16" rx="6" fill="#151515"/>
-    <rect x="660" y="320" width="100" height="16" rx="6" fill="#151515"/>
+    <!-- frame, control arms, axles -->
+    <rect x="40" y="300" width="830" height="34" rx="6" fill="#0c0c0c"/>
+    <path d="M 120 334 L 230 334" stroke="#1d1d1d" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 196 345 L 330 326" stroke="#202020" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 738 345 L 600 326" stroke="#202020" stroke-width="9" stroke-linecap="round"/>
+    <rect x="300" y="326" width="290" height="10" rx="3" fill="#141414"/>
+    <path d="M 760 336 L 830 330" stroke="#1d1d1d" stroke-width="7" stroke-linecap="round"/>
 
-    <!-- spare tire on the tailgate (edge-on) -->
-    <rect x="878" y="158" width="44" height="144" rx="20" fill="#121212"/>
-    <line x1="914" y1="168" x2="914" y2="292" stroke="#232323" stroke-width="6" stroke-dasharray="6 5"/>
-    <rect x="872" y="210" width="10" height="40" rx="2" fill="#0c0c0c"/>
-    <rect x="884" y="150" width="20" height="7" rx="2" fill="#a3141a"/>
-
-    <!-- grille edge -->
-    <rect x="24" y="186" width="14" height="82" rx="3" fill="#15191b"/>
-    <g stroke="#2a3034" stroke-width="2">
-      <line x1="26" y1="196" x2="36" y2="196"/><line x1="26" y1="208" x2="36" y2="208"/>
-      <line x1="26" y1="220" x2="36" y2="220"/><line x1="26" y1="232" x2="36" y2="232"/>
-      <line x1="26" y1="244" x2="36" y2="244"/><line x1="26" y1="256" x2="36" y2="256"/>
+    <!-- spare tire on the tailgate (edge-on, cylinder shaded) -->
+    <rect x="876" y="156" width="48" height="148" rx="22" fill="url(#spareGrad)"/>
+    <g stroke="#0a0a0a" stroke-width="2.5">
+      <line x1="884" y1="168" x2="916" y2="168"/><line x1="882" y1="184" x2="918" y2="184"/>
+      <line x1="881" y1="200" x2="919" y2="200"/><line x1="880" y1="216" x2="920" y2="216"/>
+      <line x1="880" y1="232" x2="920" y2="232"/><line x1="880" y1="248" x2="920" y2="248"/>
+      <line x1="881" y1="264" x2="919" y2="264"/><line x1="882" y1="280" x2="918" y2="280"/>
+      <line x1="884" y1="294" x2="916" y2="294"/>
     </g>
+    <rect x="872" y="206" width="10" height="46" rx="2" fill="#0a0a0a"/>
+    <rect x="882" y="146" width="24" height="8" rx="2.5" fill="#0d0d0d"/>
+    <rect x="885" y="147.5" width="18" height="4" rx="1.5" fill="#c81d24"/>
+
+    <!-- grille edge and headlight bezel -->
+    <path d="M 22 190 L 38 186 L 40 268 L 24 268 Z" fill="#111517"/>
+    <g stroke="#2b3236" stroke-width="2">
+      <line x1="25" y1="198" x2="38" y2="196"/><line x1="25" y1="210" x2="38" y2="208"/>
+      <line x1="25" y1="222" x2="38" y2="220"/><line x1="25" y1="234" x2="38" y2="233"/>
+      <line x1="25" y1="246" x2="38" y2="245"/><line x1="25" y1="258" x2="38" y2="257"/>
+    </g>
+    <path d="M 30 200 Q 22 214 30 230 L 36 230 L 36 200 Z" fill="#20272b"/>
+    <path d="M 31 203 Q 26 214 31 227" fill="none" stroke="#9aa4aa" stroke-width="1" stroke-opacity=".3"/>
 
     <!-- hardtop: green sides with the black Sky One-Touch power roof -->
     <path d="M 310 180 L 352 84 Q 358 72 370 70 L 858 70 Q 872 70 873 84 L 876 180 Z" fill="url(#topGrad)"/>
-    <path d="M 356 74 L 366 52 Q 369 47 378 47 L 862 47 Q 872 47 872 55 L 873 74 Z" fill="var(--jeep-body-light)"/>
-    <path d="M 381 70 L 390 52 L 740 52 L 740 70 Z" fill="#0e0e0e"/>
-    <g stroke="#1e1e1e" stroke-width="1.5">
+    <path d="M 356 74 L 366 52 Q 369 47 378 47 L 862 47 Q 872 47 872 55 L 873 74 Z" fill="url(#roofEdgeGrad)"/>
+    <path d="M 381 70 L 390 52 L 740 52 L 740 70 Z" fill="url(#canvasGrad)"/>
+    <g stroke="#000" stroke-opacity=".55" stroke-width="1.5">
       <line x1="450" y1="53" x2="450" y2="69"/><line x1="520" y1="53" x2="520" y2="69"/>
       <line x1="590" y1="53" x2="590" y2="69"/><line x1="660" y1="53" x2="660" y2="69"/>
     </g>
-    <line x1="390" y1="52.5" x2="740" y2="52.5" stroke="#333" stroke-width="1"/>
-    <line x1="358" y1="73" x2="873" y2="73" stroke="var(--jeep-body-light)" stroke-width="2" opacity=".9"/>
-    <!-- windshield edge and wiper -->
-    <path d="M 314 168 L 352 82" stroke="#0e1418" stroke-width="4" stroke-linecap="round"/>
-    <path d="M 300 176 L 330 150" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+    <line x1="390" y1="52.5" x2="740" y2="52.5" stroke="#3a3a3a" stroke-width="1"/>
+    <line x1="358" y1="73" x2="873" y2="73" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/>
+    <!-- windshield frame edge, cowl and wiper -->
+    <path d="M 314 168 L 352 82" stroke="#0b1013" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 296 178 L 316 175 L 318 184 L 298 185 Z" fill="#0d0d0d"/>
+    <path d="M 300 176 L 330 150" stroke="#0e0e0e" stroke-width="3" stroke-linecap="round"/>
 
-    <!-- windows -->
+    <!-- windows: rubber seals, tinted glass, reflections -->
+    <g fill="#060606">
+      <path d="M 366 85 L 529 85 Q 533 85 533 89 L 533 175 L 327 175 Z"/>
+      <rect x="544" y="85" width="137" height="90" rx="4"/>
+      <path d="M 695 85 L 847 85 Q 861 85 861 99 L 861 175 L 695 175 Z"/>
+    </g>
     <path d="M 369 88 L 526 88 Q 530 88 530 92 L 530 172 L 331 172 Z" fill="url(#glassGrad)"/>
-    <rect x="547" y="88" width="131" height="84" rx="3" fill="url(#glassGrad)"/>
-    <path d="M 698 88 L 846 88 Q 858 88 858 100 L 858 172 L 698 172 Z" fill="url(#glassGrad)"/>
-    <g fill="#fff" opacity=".07">
-      <path d="M 400 88 L 440 88 L 380 172 L 340 172 Z"/>
-      <path d="M 580 88 L 606 88 L 560 172 L 547 172 L 547 140 Z"/>
-      <path d="M 740 88 L 780 88 L 724 172 L 698 172 L 698 150 Z"/>
+    <rect x="547" y="88" width="131" height="84" rx="3" fill="url(#glassDarkGrad)"/>
+    <path d="M 698 88 L 846 88 Q 858 88 858 100 L 858 172 L 698 172 Z" fill="url(#glassDarkGrad)"/>
+    <g fill="#fff">
+      <path d="M 400 88 L 440 88 L 380 172 L 340 172 Z" opacity=".07"/>
+      <path d="M 452 88 L 462 88 L 404 172 L 394 172 Z" opacity=".05"/>
+      <path d="M 580 88 L 606 88 L 560 172 L 547 172 L 547 140 Z" opacity=".05"/>
+      <path d="M 740 88 L 780 88 L 724 172 L 698 172 L 698 150 Z" opacity=".05"/>
+      <rect x="372" y="91" width="150" height="3" rx="1.5" opacity=".08"/>
+      <rect x="701" y="91" width="140" height="3" rx="1.5" opacity=".06"/>
     </g>
 
     <!-- body tub, hood and fenders -->
     <path d="M 34 194 Q 34 183 46 182 L 306 174 L 314 180 L 872 180 Q 880 180 880 190 L 880 312 L 34 312 Z" fill="url(#bodyGrad)"/>
-    <line x1="314" y1="182" x2="878" y2="182" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
+    <path d="M 34 194 Q 34 183 46 182 L 306 174 L 314 180 L 872 180 Q 880 180 880 190 L 880 312 L 34 312 Z" fill="url(#bodySideShade)"/>
+    <line x1="316" y1="181.5" x2="878" y2="181.5" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+    <line x1="318" y1="185" x2="876" y2="185" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"/>
     <path d="M 46 190 L 304 182" stroke="#000" stroke-opacity=".45" stroke-width="1.5"/>
-    <path d="M 46 186 L 304 178" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
-    <rect x="50" y="180" width="12" height="20" rx="3" fill="#111"/>
+    <path d="M 48 185.5 L 304 177.5" stroke="#fff" stroke-opacity=".25" stroke-width="1.6"/>
+    <rect x="50" y="180" width="12" height="21" rx="3" fill="#0e0e0e"/>
+    <rect x="52" y="183" width="8" height="3" rx="1" fill="#3a3a3a"/>
 
     <!-- tail light -->
-    <rect x="866" y="196" width="14" height="66" rx="3" fill="url(#tailGrad)"/>
+    <rect x="865" y="195" width="16" height="68" rx="3" fill="#120607"/>
+    <rect x="867" y="197" width="12" height="40" rx="2" fill="url(#tailGrad)"/>
+    <rect x="867" y="239" width="12" height="9" rx="1.5" fill="#e9eef0" opacity=".85"/>
+    <rect x="867" y="250" width="12" height="11" rx="1.5" fill="#e89a2c"/>
 
     <!-- wheel wells -->
-    <path d="M 74 308 L 100 244 L 240 244 L 270 308 L 270 336 L 74 336 Z" fill="#090909"/>
-    <path d="M 616 308 L 642 244 L 782 244 L 812 308 L 812 336 L 616 336 Z" fill="#090909"/>
+    <path d="M 74 308 L 100 244 L 240 244 L 270 308 L 270 336 L 74 336 Z" fill="url(#wellGrad)"/>
+    <path d="M 616 308 L 642 244 L 782 244 L 812 308 L 812 336 L 616 336 Z" fill="url(#wellGrad)"/>
 
     <!-- door seams, hinges, handles -->
-    <g fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2">
+    <g fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2">
       <path d="M 316 308 L 316 178 L 362 82 L 528 82 L 528 308"/>
       <path d="M 548 308 L 548 82 L 680 82 L 680 212 L 626 212 L 590 308"/>
       <line x1="34" y1="308" x2="880" y2="308"/>
     </g>
-    <g fill="#121212">
-      <rect x="308" y="196" width="14" height="16" rx="2"/>
-      <rect x="308" y="262" width="14" height="16" rx="2"/>
-      <rect x="541" y="196" width="13" height="16" rx="2"/>
-      <rect x="541" y="262" width="13" height="16" rx="2"/>
-      <rect x="490" y="192" width="26" height="8" rx="3"/>
-      <rect x="646" y="192" width="26" height="8" rx="3"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1">
+      <path d="M 318 306 L 318 180"/><path d="M 550 306 L 550 84"/>
     </g>
-    <g fill="#3a3a3a">
-      <circle cx="315" cy="204" r="1.6"/><circle cx="315" cy="270" r="1.6"/>
-      <circle cx="547" cy="204" r="1.6"/><circle cx="547" cy="270" r="1.6"/>
+    <g fill="#101010">
+      <rect x="307" y="195" width="15" height="18" rx="2.5"/>
+      <rect x="307" y="261" width="15" height="18" rx="2.5"/>
+      <rect x="540" y="195" width="14" height="18" rx="2.5"/>
+      <rect x="540" y="261" width="14" height="18" rx="2.5"/>
+    </g>
+    <g fill="#4a4a4a">
+      <circle cx="314.5" cy="200" r="1.5"/><circle cx="314.5" cy="208" r="1.5"/>
+      <circle cx="314.5" cy="266" r="1.5"/><circle cx="314.5" cy="274" r="1.5"/>
+      <circle cx="547" cy="200" r="1.5"/><circle cx="547" cy="208" r="1.5"/>
+      <circle cx="547" cy="266" r="1.5"/><circle cx="547" cy="274" r="1.5"/>
+    </g>
+    <g>
+      <rect x="486" y="190" width="34" height="12" rx="4" fill="#000" opacity=".35"/>
+      <rect x="490" y="192" width="26" height="8" rx="3" fill="#121212"/>
+      <rect x="492" y="193" width="10" height="2" rx="1" fill="#555"/>
+      <rect x="642" y="190" width="34" height="12" rx="4" fill="#000" opacity=".35"/>
+      <rect x="646" y="192" width="26" height="8" rx="3" fill="#121212"/>
+      <rect x="648" y="193" width="10" height="2" rx="1" fill="#555"/>
     </g>
 
     <!-- badges and fuel door -->
-    <text x="120" y="216" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="17" fill="#cfd3d6" opacity=".85">Sahara</text>
-    <text x="730" y="206" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#cfd3d6">4x<tspan fill="#2f8fff">e</tspan></text>
-    <rect x="806" y="192" width="30" height="26" rx="4" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/>
+    <text x="120" y="216" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="17" fill="#d6dadd" opacity=".9">Sahara</text>
+    <text x="730" y="206" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" fill="#d6dadd">4x<tspan fill="#2f8fff">e</tspan></text>
+    <rect x="806" y="192" width="30" height="26" rx="4" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/>
+    <line x1="808" y1="193.5" x2="834" y2="193.5" stroke="#fff" stroke-opacity=".15"/>
 
     <!-- charge port: closed door / open socket -->
     <g class="port-closed">
       <rect x="258" y="190" width="34" height="28" rx="6" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
-      <rect x="260" y="192" width="30" height="3" rx="1.5" fill="#fff" opacity=".1"/>
+      <rect x="260" y="192" width="30" height="3" rx="1.5" fill="#fff" opacity=".14"/>
     </g>
     <g class="port-open">
       <path d="M 258 191 L 238 184 L 238 224 L 258 217 Z" fill="var(--jeep-body-dark)" stroke="#000" stroke-opacity=".5"/>
-      <rect x="258" y="190" width="34" height="28" rx="6" fill="#070707"/>
+      <rect x="258" y="190" width="34" height="28" rx="6" fill="#050505"/>
       <circle class="port-ring" cx="275" cy="204" r="11" fill="#151515" stroke-width="2.5"/>
     </g>
 
     <!-- mirror -->
-    <path d="M 340 182 L 344 168" stroke="#151515" stroke-width="5" stroke-linecap="round"/>
-    <rect x="330" y="134" width="40" height="36" rx="9" fill="#151515"/>
-    <rect x="334" y="138" width="30" height="5" rx="2.5" fill="#fff" opacity=".08"/>
+    <path d="M 340 182 L 344 168" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+    <rect x="330" y="134" width="40" height="36" rx="9" fill="url(#mirrorGrad)"/>
+    <rect x="334" y="138" width="30" height="4" rx="2" fill="#fff" opacity=".12"/>
 
-    <!-- fender flares (trapezoid JL style) -->
+    <!-- fender flares (trapezoid JL style) with the shadow they cast -->
+    <g fill="#000" opacity=".35" transform="translate(3 4)">
+      <path fill-rule="evenodd" d="M 52 308 L 82 228 Q 86 222 94 222 L 248 222 Q 256 222 260 228 L 292 308 Z M 74 308 L 100 244 L 240 244 L 270 308 Z"/>
+      <path fill-rule="evenodd" d="M 594 308 L 624 228 Q 628 222 636 222 L 790 222 Q 798 222 802 228 L 834 308 Z M 616 308 L 642 244 L 782 244 L 812 308 Z"/>
+    </g>
     <path fill-rule="evenodd" fill="${flare}" d="M 52 308 L 82 228 Q 86 222 94 222 L 248 222 Q 256 222 260 228 L 292 308 Z M 74 308 L 100 244 L 240 244 L 270 308 Z"/>
     <path fill-rule="evenodd" fill="${flare}" d="M 594 308 L 624 228 Q 628 222 636 222 L 790 222 Q 798 222 802 228 L 834 308 Z M 616 308 L 642 244 L 782 244 L 812 308 Z"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2">
-      <path d="M 84 228 L 258 228"/><path d="M 626 228 L 800 228"/>
+    <g fill="url(#flareShade)">
+      <path fill-rule="evenodd" d="M 52 308 L 82 228 Q 86 222 94 222 L 248 222 Q 256 222 260 228 L 292 308 Z M 74 308 L 100 244 L 240 244 L 270 308 Z"/>
+      <path fill-rule="evenodd" d="M 594 308 L 624 228 Q 628 222 636 222 L 790 222 Q 798 222 802 228 L 834 308 Z M 616 308 L 642 244 L 782 244 L 812 308 Z"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6">
+      <path d="M 86 225 L 256 225"/><path d="M 628 225 L 798 225"/>
+    </g>
+    <g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.5">
+      <path d="M 74 308 L 100 244 L 240 244 L 270 308"/><path d="M 616 308 L 642 244 L 782 244 L 812 308"/>
     </g>
     <rect x="98" y="227" width="30" height="7" rx="3" fill="#f2a516"/>
+    <rect x="100" y="228" width="26" height="2" rx="1" fill="#ffe2a0" opacity=".8"/>
     <rect x="790" y="232" width="8" height="18" rx="3" fill="#b3161c" transform="rotate(22 794 241)"/>
 
-    <!-- rock rail / side step -->
-    <rect x="300" y="316" width="288" height="13" rx="6.5" fill="#161616"/>
-    <rect x="304" y="317" width="280" height="3" rx="1.5" fill="#fff" opacity=".08"/>
+    <!-- rock rail / side step (tube) -->
+    <rect x="318" y="322" width="6" height="12" fill="#0e0e0e"/>
+    <rect x="566" y="322" width="6" height="12" fill="#0e0e0e"/>
+    <rect x="300" y="314" width="288" height="14" rx="7" fill="url(#tubeGrad)"/>
 
-    <!-- bumpers -->
-    <path d="M 0 270 Q 0 264 8 264 L 66 264 L 66 302 L 8 302 Q 0 302 0 296 Z" fill="#161616"/>
-    <rect x="4" y="266" width="58" height="3" fill="#fff" opacity=".08"/>
-    <path d="M 838 292 L 898 292 Q 906 292 906 300 L 906 318 L 838 318 Z" fill="#161616"/>
+    <!-- bumpers and air dam -->
+    <path d="M 14 304 L 92 304 L 96 318 L 20 318 Z" fill="#0b0b0b"/>
+    <path d="M 0 268 Q 0 262 8 262 L 70 262 L 76 270 L 76 296 L 68 304 L 8 304 Q 0 304 0 298 Z" fill="url(#bumperGrad)"/>
+    <line x1="4" y1="283" x2="72" y2="283" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
+    <rect x="6" y="264" width="60" height="2.5" rx="1" fill="#fff" opacity=".12"/>
+    <circle cx="16" cy="293" r="4" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+    <path d="M 836 290 L 900 290 Q 908 290 908 298 L 908 318 Q 908 322 904 322 L 836 322 Z" fill="url(#bumperGrad)"/>
+    <rect x="840" y="292" width="62" height="2.5" rx="1" fill="#fff" opacity=".12"/>
 
     ${wheel(170, 328)}
     ${wheel(712, 328)}
@@ -376,32 +449,83 @@ function defs() {
     </linearGradient>
     <clipPath id="doorClip"><rect x="${DOOR.x}" y="${DOOR.y}" width="${DOOR.w}" height="${DOOR.h}"/></clipPath>
     <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="var(--jeep-body-light)"/>
-      <stop offset=".3" stop-color="var(--jeep-body)"/>
-      <stop offset="1" stop-color="var(--jeep-body-dark)"/>
+      <stop offset="0" stop-color="var(--jeep-body-hi)"/>
+      <stop offset=".2" stop-color="var(--jeep-body-light)"/>
+      <stop offset=".4" stop-color="var(--jeep-body)"/>
+      <stop offset=".43" stop-color="var(--jeep-body-deep)"/>
+      <stop offset=".5" stop-color="var(--jeep-body-dark)"/>
+      <stop offset=".78" stop-color="var(--jeep-body)"/>
+      <stop offset="1" stop-color="var(--jeep-body-deep)"/>
+    </linearGradient>
+    <linearGradient id="bodySideShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".28"/>
+      <stop offset=".08" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".93" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".3"/>
     </linearGradient>
     <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="var(--jeep-body-light)"/>
-      <stop offset=".5" stop-color="var(--jeep-body)"/>
+      <stop offset="0" stop-color="var(--jeep-body-hi)"/>
+      <stop offset=".35" stop-color="var(--jeep-body-light)"/>
       <stop offset="1" stop-color="var(--jeep-body-dark)"/>
     </linearGradient>
-    <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a353d"/><stop offset="1" stop-color="#0c1114"/>
+    <linearGradient id="roofEdgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--jeep-body-hi)"/>
+      <stop offset="1" stop-color="var(--jeep-body-light)"/>
     </linearGradient>
-    <linearGradient id="tailGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d42a2f"/><stop offset=".6" stop-color="#8e1217"/><stop offset="1" stop-color="#e8a33a"/>
+    <linearGradient id="canvasGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262626"/><stop offset=".4" stop-color="#121212"/><stop offset="1" stop-color="#070707"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4852"/><stop offset=".35" stop-color="#1c252c"/><stop offset="1" stop-color="#0a0f12"/>
+    </linearGradient>
+    <linearGradient id="glassDarkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262e34"/><stop offset=".35" stop-color="#11171b"/><stop offset="1" stop-color="#05080a"/>
+    </linearGradient>
+    <linearGradient id="tailGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7d0f14"/><stop offset=".5" stop-color="#e0262d"/><stop offset="1" stop-color="#8e1217"/>
+    </linearGradient>
+    <linearGradient id="wellGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050505"/><stop offset=".6" stop-color="#0d0d0d"/><stop offset="1" stop-color="#151515"/>
+    </linearGradient>
+    <linearGradient id="flareShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="mirrorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c2c2c"/><stop offset=".45" stop-color="#141414"/><stop offset="1" stop-color="#090909"/>
+    </linearGradient>
+    <linearGradient id="tubeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3a"/><stop offset=".3" stop-color="#1c1c1c"/><stop offset="1" stop-color="#070707"/>
+    </linearGradient>
+    <linearGradient id="bumperGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2a"/><stop offset=".45" stop-color="#151515"/><stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="spareGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#080808"/><stop offset=".45" stop-color="#202020"/><stop offset=".7" stop-color="#161616"/><stop offset="1" stop-color="#060606"/>
     </linearGradient>
     <radialGradient id="sidewallGrad">
-      <stop offset=".7" stop-color="#151515"/><stop offset="1" stop-color="#1e1e1e"/>
+      <stop offset=".72" stop-color="#131313"/><stop offset=".86" stop-color="#202020"/><stop offset="1" stop-color="#141414"/>
+    </radialGradient>
+    <linearGradient id="rimLipGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a5a5a"/><stop offset=".5" stop-color="#1e1e1e"/><stop offset="1" stop-color="#3a3a3a"/>
+    </linearGradient>
+    <radialGradient id="barrelGrad">
+      <stop offset=".55" stop-color="#151515"/><stop offset="1" stop-color="#030303"/>
     </radialGradient>
     <linearGradient id="spokeGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#1b1b1b"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#161616"/>
+      <stop offset="0" stop-color="#151515"/><stop offset=".45" stop-color="#343434"/><stop offset="1" stop-color="#111"/>
     </linearGradient>
-    <radialGradient id="rimGloss" cx=".35" cy=".3" r=".75">
-      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    <radialGradient id="hubGrad" cx=".4" cy=".35">
+      <stop offset="0" stop-color="#383838"/><stop offset="1" stop-color="#121212"/>
+    </radialGradient>
+    <radialGradient id="rimGloss" cx=".32" cy=".28" r=".8">
+      <stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".4" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shadowGrad">
       <stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contactGrad">
+      <stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".6" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
     </radialGradient>
   </defs>`;
 }
@@ -502,7 +626,7 @@ const STYLE = `
   .scene {
     position: relative; width: 100%; aspect-ratio: ${VIEW_W} / ${VIEW_H};
     background: #2a2e32; overflow: hidden;
-    --jeep-body: #2f4c37; --jeep-body-light: #4b6f55; --jeep-body-dark: #1a2c20; --jeep-flare: var(--jeep-body);
+    --jeep-body: #2f4c37; --jeep-body-light: #4b6f55; --jeep-body-dark: #1a2c20; --jeep-body-hi: #536d5c; --jeep-body-deep: #121d15; --jeep-flare: var(--jeep-body);
     --glow-color: transparent;
     --sky-top: #6f9cc2; --sky-bottom: #cfe2ec; --outside-trees: #3f5d40; --outside-lawn: #557a46; --outside-drive: #8f8e88;
   }
@@ -851,6 +975,8 @@ class Jeep4xeCard extends HTMLElement {
     this._root.style.setProperty("--jeep-body", body);
     this._root.style.setProperty("--jeep-body-light", `color-mix(in srgb, ${body} 72%, white)`);
     this._root.style.setProperty("--jeep-body-dark", `color-mix(in srgb, ${body} 55%, black)`);
+    this._root.style.setProperty("--jeep-body-hi", `color-mix(in srgb, ${body} 80%, #d5e2e8)`);
+    this._root.style.setProperty("--jeep-body-deep", `color-mix(in srgb, ${body} 38%, black)`);
     this._root.style.setProperty("--jeep-flare", c.flare_color || "var(--jeep-body)");
   }
 
@@ -966,6 +1092,8 @@ class Jeep4xeCard extends HTMLElement {
 
     const sc = this._els.statusChip;
     sc.classList.toggle("hidden", !c.show_status);
+    // The dot matches the haze colour (the glow classes set --glow-color).
+    for (const g of ["yellow", "red", "green", "amber"]) sc.classList.toggle(`glow-${g}`, glow === g);
     sc.querySelector(".value").textContent = present ? info.label : "Jeep away";
 
     this._els.title.textContent = present

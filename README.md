@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge" alt="HACS Custom"></a>
+  <img src="https://img.shields.io/badge/Marketplace%20%2F%20HACS-Custom-41BDF5.svg?style=for-the-badge" alt="Marketplace / HACS custom repository">
   <a href="https://github.com/2tk785fryr-tech/4xe-Jeep/releases/latest"><img src="https://img.shields.io/github/v/release/2tk785fryr-tech/4xe-Jeep?style=for-the-badge&color=2f4c37" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-Dashboard%20card-03A9F4?style=for-the-badge&logo=home-assistant&logoColor=white" alt="Home Assistant dashboard card">
 </p>
@@ -76,13 +76,18 @@ When an entity briefly drops to `unavailable` (the Wallbox does this several tim
 
 ## 📦 Install
 
-### HACS (recommended)
+### Marketplace (Home Assistant 2026.11 and later)
+
+1. Go to **Settings → Marketplace** and choose **Add from link**.
+2. Paste `https://github.com/2tk785fryr-tech/4xe-Jeep`, then install **Jeep 4xe Garage Card** and reload your browser.
+
+The Marketplace only checks custom repositories like this one for new versions while a GitHub account is connected in **Settings → Marketplace**. Without one, check for updates there yourself. A card installed through HACS before 2026.11 moves to the Marketplace automatically.
+
+### HACS (Home Assistant 2026.10 and older)
 
 1. In HACS, open the **⋮** menu and choose **Custom repositories**.
 2. Paste `https://github.com/2tk785fryr-tech/4xe-Jeep` and choose the type **Dashboard**.
 3. Search for **Jeep 4xe Garage Card**, download it, and reload your browser.
-
-HACS offers each new version as an update. See [Releasing an update](#-releasing-an-update).
 
 ### Manual
 
@@ -257,7 +262,7 @@ Open [`demo/index.html`](demo/index.html) in a browser. The buttons switch betwe
 
 ## 🚀 Releasing an update
 
-Raise `CARD_VERSION` at the top of `jeep-4xe-card.js` and push to `main`. The **Release** workflow (`.github/workflows/release.yml`) then publishes a GitHub release tagged with that version, e.g. `v1.2.0`, and HACS offers it as an update. Pushes that don't change the version don't make a release.
+Raise `CARD_VERSION` at the top of `jeep-4xe-card.js` and push to `main`. The **Release** workflow (`.github/workflows/release.yml`) then publishes a GitHub release tagged with that version, e.g. `v1.3.0`, and the Marketplace (or HACS) offers it as an update. Pushes that don't change the version don't make a release.
 
 ---
 
